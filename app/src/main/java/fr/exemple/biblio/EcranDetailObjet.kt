@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun EcranDetailObjet(objet: Objet, onRetour: () -> Unit, onOuvrirObjet: (Objet) -> Unit) {
@@ -93,7 +95,12 @@ fun EcranDetailObjet(objet: Objet, onRetour: () -> Unit, onOuvrirObjet: (Objet) 
         null
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
         TextButton(onClick = onRetour) { Text("← Retour") }
 
         val bitmap = image

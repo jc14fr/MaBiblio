@@ -54,6 +54,7 @@ fun EcranAccueil(
     val nbEmpruntes by base.pretDao().nombreEnCours(Sens.EMPRUNTE).collectAsState(initial = 0)
     val nbPretes by base.pretDao().nombreEnCours(Sens.PRETE).collectAsState(initial = 0)
     val categories by base.categorieDao().premierNiveau().collectAsState(initial = emptyList())
+    val nonClasses by base.objetDao().sansCategorie().collectAsState(initial = emptyList())
 
     var dialogueOuvert by remember { mutableStateOf(false) }
     var categorieASupprimer by remember { mutableStateOf<Categorie?>(null) }
@@ -140,6 +141,12 @@ fun EcranAccueil(
                 TuileAction("Recherche", { onOuvrirEcran("RECHERCHE") }, Modifier.weight(1f))
                 TuileAction("Personnes", { onOuvrirEcran("PERSONNES") }, Modifier.weight(1f))
                 TuileAction("Séries", { onOuvrirEcran("SERIES") }, Modifier.weight(1f))
+            Spacer(Modifier.height(8.dp))
+                TuileAction(
+                "Non classés (${nonClasses.size})",
+                { onOuvrirEcran("NON_CLASSES") },
+                Modifier.fillMaxWidth()
+            )
             }
 
             // Liste des catégories, avec pastille = nombre d'objets de tout l'arbre

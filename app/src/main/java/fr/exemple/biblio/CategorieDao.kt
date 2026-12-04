@@ -49,4 +49,7 @@ interface CategorieDao {
     """)
     fun nombreObjetsRecursif(id: Long): Flow<Int>
 
+        @Query("SELECT * FROM categories ORDER BY nom")
+    fun toutes(): Flow<List<Categorie>>
+
 }

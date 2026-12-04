@@ -16,8 +16,8 @@ android {
         applicationId = "fr.exemple.biblio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1030100
-        versionName = "1.3.1"
+        versionCode = 1030200
+        versionName = "1.3.2"
     }
 
     buildFeatures {

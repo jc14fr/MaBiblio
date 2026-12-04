@@ -2,6 +2,15 @@
 
 Toutes les modifications notables de Ma Biblio sont listées ici.
 
+## [1.3.2] - 2026-11-20
+
+### Ajouté
+- Écran « Non classés » : liste les objets sans catégorie, avec sélection multiple (appui long, puis appui simple) et déplacement vers une catégorie de l'arbre.
+- Compteur de non classés sur l'accueil.
+
+### Corrigé
+- Fiche d'un objet en mode « Modifier » : la fiche défile, le bouton « Enregistrer » est accessible.
+
 ## [1.3.1] - 2026-11-20
 
 ### Ajouté

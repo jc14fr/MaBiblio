@@ -69,6 +69,10 @@ class MainActivity : ComponentActivity() {
                         special == "SOUHAITS" -> EcranSouhaits(
                             onRetour = { ecranSpecial = null }
                         )
+                        special == "NON_CLASSES" -> EcranNonClasses(
+                            onRetour = { ecranSpecial = null },
+                            onOuvrirObjet = { objetOuvert = it }
+                        )
                         pileIds.isEmpty() -> EcranAccueil(
                             onOuvrirCategorie = { pileIds = pileIds + it.id },
                             onOuvrirEcran = { ecranSpecial = it }

@@ -39,4 +39,10 @@ interface ObjetDao {
 
     @Query("SELECT * FROM objets WHERE statut = 'SOUHAITE' ORDER BY titre")
     fun souhaits(): Flow<List<Objet>>
+
+    @Query("SELECT * FROM objets WHERE categorieId IS NULL AND statut != 'EXTERIEUR' ORDER BY titre")
+    fun sansCategorie(): Flow<List<Objet>>
+
+    @Query("UPDATE objets SET categorieId = :categorieId WHERE id IN (:ids)")
+    suspend fun deplacer(ids: List<Long>, categorieId: Long)
 }
