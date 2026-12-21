@@ -69,10 +69,16 @@ class MainActivity : ComponentActivity() {
                         special == "SOUHAITS" -> EcranSouhaits(
                             onRetour = { ecranSpecial = null }
                         )
-                        special == "NON_CLASSES" -> EcranNonClasses(
+                        special == "NON_CLASSES" -> EcranDeplacer(
+                            source = null,
                             onRetour = { ecranSpecial = null },
                             onOuvrirObjet = { objetOuvert = it }
                         )
+                        special == "DEPLACER" && courante != null -> EcranDeplacer(
+                            source = courante,
+                            onRetour = { ecranSpecial = null },
+                            onOuvrirObjet = { objetOuvert = it }
+                        )                        
                         pileIds.isEmpty() -> EcranAccueil(
                             onOuvrirCategorie = { pileIds = pileIds + it.id },
                             onOuvrirEcran = { ecranSpecial = it }
@@ -81,7 +87,8 @@ class MainActivity : ComponentActivity() {
                             categorie = courante,
                             onRetour = { pileIds = pileIds.dropLast(1) },
                             onOuvrirSousCategorie = { pileIds = pileIds + it.id },
-                            onOuvrirObjet = { objetOuvert = it }
+                            onOuvrirObjet = { objetOuvert = it },
+                            onDeplacer = { ecranSpecial = "DEPLACER" }
                         )
                     }
                 }

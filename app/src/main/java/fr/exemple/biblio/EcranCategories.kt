@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,7 +56,6 @@ fun EcranAccueil(
     val nbEmpruntes by base.pretDao().nombreEnCours(Sens.EMPRUNTE).collectAsState(initial = 0)
     val nbPretes by base.pretDao().nombreEnCours(Sens.PRETE).collectAsState(initial = 0)
     val categories by base.categorieDao().premierNiveau().collectAsState(initial = emptyList())
-    val nonClasses by base.objetDao().sansCategorie().collectAsState(initial = emptyList())
 
     var dialogueOuvert by remember { mutableStateOf(false) }
     var categorieASupprimer by remember { mutableStateOf<Categorie?>(null) }
@@ -94,17 +95,45 @@ fun EcranAccueil(
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
+            // En-tête : titre et menu
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Ma bibliothèque", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Ma bibliothèque",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 MenuTroisPoints()
+            }
+            Spacer(Modifier.height(8.dp))
+
+            // Barre de recherche : ouvre l'écran Recherche
+            Card(
+                onClick = { onOuvrirEcran("RECHERCHE") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🔍", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(0.dp))
+                    Text(
+                        "  Rechercher un livre, un auteur, une série…",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Spacer(Modifier.height(12.dp))
 
-            // Statistiques : trois cartes de même hauteur
+            // Statistiques : trois cartes colorées de même hauteur
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
@@ -113,19 +142,22 @@ fun EcranAccueil(
             ) {
                 CarteStatistique(
                     "Dans la bibliothèque", nbObjets,
+                    MaterialTheme.colorScheme.primaryContainer,
                     Modifier.weight(1f).fillMaxHeight().clickable { onOuvrirEcran("BIBLIOTHEQUE") }
                 )
                 CarteStatistique(
                     "Empruntés", nbEmpruntes,
+                    MaterialTheme.colorScheme.secondaryContainer,
                     Modifier.weight(1f).fillMaxHeight().clickable { onOuvrirEcran("EMPRUNTE") }
                 )
                 CarteStatistique(
                     "Prêtés", nbPretes,
+                    MaterialTheme.colorScheme.tertiaryContainer,
                     Modifier.weight(1f).fillMaxHeight().clickable { onOuvrirEcran("PRETE") }
                 )
             }
 
-            // Actions : deux lignes de trois tuiles de même taille
+            // Actions : deux lignes de trois tuiles
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 TuileAction("Exporter", { lanceurExport.launch("biblio-sauvegarde.zip") }, Modifier.weight(1f))
@@ -138,15 +170,8 @@ fun EcranAccueil(
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                TuileAction("Recherche", { onOuvrirEcran("RECHERCHE") }, Modifier.weight(1f))
                 TuileAction("Personnes", { onOuvrirEcran("PERSONNES") }, Modifier.weight(1f))
                 TuileAction("Séries", { onOuvrirEcran("SERIES") }, Modifier.weight(1f))
-            Spacer(Modifier.height(8.dp))
-                TuileAction(
-                "Non classés (${nonClasses.size})",
-                { onOuvrirEcran("NON_CLASSES") },
-                Modifier.fillMaxWidth()
-            )
             }
 
             // Liste des catégories, avec pastille = nombre d'objets de tout l'arbre
@@ -235,8 +260,16 @@ fun EcranAccueil(
 }
 
 @Composable
-fun CarteStatistique(titre: String, valeur: Int, modifier: Modifier = Modifier) {
-    Card(modifier = modifier) {
+fun CarteStatistique(
+    titre: String,
+    valeur: Int,
+    couleur: Color,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = couleur)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -246,7 +279,7 @@ fun CarteStatistique(titre: String, valeur: Int, modifier: Modifier = Modifier) 
         ) {
             Text(
                 text = valeur.toString(),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center
             )
             Text(

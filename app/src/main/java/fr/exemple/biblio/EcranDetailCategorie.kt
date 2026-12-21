@@ -28,6 +28,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
-import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -56,7 +56,8 @@ fun EcranDetailCategorie(
     categorie: Categorie,
     onRetour: () -> Unit,
     onOuvrirSousCategorie: (Categorie) -> Unit,
-    onOuvrirObjet: (Objet) -> Unit
+    onOuvrirObjet: (Objet) -> Unit,
+    onDeplacer: () -> Unit
 ) {
     BackHandler(onBack = onRetour)
 
@@ -80,7 +81,6 @@ fun EcranDetailCategorie(
     var objetASupprimer by remember { mutableStateOf<Objet?>(null) }
     var sousCategorieASupprimer by remember { mutableStateOf<Categorie?>(null) }
 
-    // Formulaire « Nouvel objet » : tout est sauvegardé, pour survivre au scanner
     var oTitre by rememberSaveable { mutableStateOf("") }
     var oAuteur by rememberSaveable { mutableStateOf("") }
     var oIsbn by rememberSaveable { mutableStateOf("") }
@@ -91,7 +91,6 @@ fun EcranDetailCategorie(
     var cheminPhotoEnCours by rememberSaveable { mutableStateOf<String?>(null) }
     var photoPrise by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Demande de recherche : incrémentée après un scan ou un appui sur « Chercher ».
     var demandeRecherche by rememberSaveable { mutableStateOf(0) }
     var rechercheTraitee by rememberSaveable { mutableStateOf(0) }
 
@@ -112,7 +111,6 @@ fun EcranDetailCategorie(
         if (oIsbn.isNotBlank()) demandeRecherche++
     }
 
-    // La recherche est faite dans la composition : elle reprend si l'écran est recréé
     LaunchedEffect(demandeRecherche) {
         if (demandeRecherche > rechercheTraitee) {
             val code = oIsbn.trim()
@@ -154,12 +152,11 @@ fun EcranDetailCategorie(
         }
     }
 
-    // Photo : réduite juste après la prise de vue, puis enregistrée avec le livre
     val photoLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { ok ->
         if (ok) {
-            cheminPhotoEnCours?.let { compresserPhoto(File(it)) }
+            cheminPhotoEnCours?.let { compresserPhoto(java.io.File(it)) }
             photoPrise = cheminPhotoEnCours
             messageScan = ""
         } else {
@@ -171,7 +168,7 @@ fun EcranDetailCategorie(
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End) {
                 ExtendedFloatingActionButton(onClick = { dialogueObjet = true }) {
-                    Text("Objet")
+                    Text("+ ${categorie.nom}")
                 }
                 Spacer(Modifier.height(12.dp))
                 FloatingActionButton(onClick = { dialogueSousCategorie = true }) {
@@ -190,6 +187,9 @@ fun EcranDetailCategorie(
                 TextButton(onClick = onRetour) {
                     Text("← Retour")
                 }
+                OutlinedButton(onClick = onDeplacer) {
+                    Text("Déplacer")
+                }
                 Spacer(Modifier.weight(1f))
                 FilledTonalButton(onClick = {
                     enGrille = !enGrille
@@ -199,7 +199,6 @@ fun EcranDetailCategorie(
                 }
             }
 
-            // En-tête coloré : nom de la catégorie et compteurs
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -392,7 +391,6 @@ fun EcranDetailCategorie(
     }
 }
 
-// Ligne de sous-catégorie avec une pastille : nombre d'objets de la sous-catégorie et de ses descendants
 @Composable
 fun LigneSousCategorie(
     sous: Categorie,
@@ -436,7 +434,6 @@ fun DialogueNouvelleSousCategorie(onConfirmer: (String) -> Unit, onAnnuler: () -
     )
 }
 
-// Boîte sans état propre : tout vient de l'écran, qui la garde en vie
 @Composable
 fun DialogueNouvelObjet(
     titre: String,

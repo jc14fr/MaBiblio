@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,33 +47,44 @@ fun aplatirCategories(toutes: List<Categorie>): List<Pair<Categorie, Int>> {
     return resultat
 }
 
+// source = null : objets sans catégorie ; source = une catégorie : ses objets directs
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun EcranNonClasses(onRetour: () -> Unit, onOuvrirObjet: (Objet) -> Unit) {
+fun EcranDeplacer(
+    source: Categorie?,
+    onRetour: () -> Unit,
+    onOuvrirObjet: (Objet) -> Unit
+) {
     BackHandler(onBack = onRetour)
 
     val contexte = LocalContext.current
     val base = remember { BiblioDatabase.get(contexte) }
     val scope = rememberCoroutineScope()
-    val nonClasses by base.objetDao().sansCategorie().collectAsState(initial = emptyList())
+
+    val objets by (
+        if (source == null) base.objetDao().sansCategorie()
+        else base.objetDao().dansCategorie(source.id)
+    ).collectAsState(initial = emptyList())
     val toutesCategories by base.categorieDao().toutes().collectAsState(initial = emptyList())
 
-    // Identifiants des objets sélectionnés (gardés pendant la session)
     var selection by rememberSaveable { mutableStateOf(listOf<Long>()) }
     var dialogueDeplacer by rememberSaveable { mutableStateOf(false) }
 
     // Retire de la sélection les objets qui ont été déplacés ou supprimés
-    LaunchedEffect(nonClasses) {
-        val ids = nonClasses.map { it.id }.toSet()
+    LaunchedEffect(objets) {
+        val ids = objets.map { it.id }.toSet()
         selection = selection.filter { it in ids }
     }
+
+    val titre = if (source == null) "Non classés" else "Dans ${source.nom}"
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         TextButton(onClick = onRetour) { Text("← Retour") }
 
-        TitreSection("Non classés", nonClasses.size)
+        TitreSection(titre, objets.size)
         Text(
-            "Appui long pour sélectionner, puis « Déplacer ».",
+            "Appui long pour sélectionner, puis « Déplacer ». " +
+                "Seuls les objets rangés directement ici sont concernés.",
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -87,15 +99,12 @@ fun EcranNonClasses(onRetour: () -> Unit, onOuvrirObjet: (Objet) -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
-        if (nonClasses.isEmpty()) {
-            Text(
-                "Tous tes objets sont rangés dans une catégorie.",
-                style = MaterialTheme.typography.bodyMedium
-            )
+        if (objets.isEmpty()) {
+            Text("Aucun objet ici.", style = MaterialTheme.typography.bodyMedium)
         }
 
         LazyColumn(modifier = Modifier.weight(1f)) {
-            items(nonClasses) { objet ->
+            items(objets) { objet ->
                 val coche = objet.id in selection
                 LigneCarte(
                     titre = (if (coche) "✔ " else "") + objet.titre,
@@ -116,14 +125,16 @@ fun EcranNonClasses(onRetour: () -> Unit, onOuvrirObjet: (Objet) -> Unit) {
     }
 
     if (dialogueDeplacer) {
+        // La catégorie d'origine n'est pas proposée
         val choix = aplatirCategories(toutesCategories)
+            .filter { it.first.id != source?.id }
         AlertDialog(
             onDismissRequest = { dialogueDeplacer = false },
             title = { Text("Déplacer ${selection.size} objet(s) vers…") },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     if (choix.isEmpty()) {
-                        Text("Crée d'abord une catégorie depuis l'accueil.")
+                        Text("Crée d'abord une autre catégorie.")
                     }
                     choix.forEach { (cat, niveau) ->
                         val libelle = if (niveau > 0) {

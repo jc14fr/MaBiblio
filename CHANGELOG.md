@@ -2,6 +2,20 @@
 
 Toutes les modifications notables de Ma Biblio sont listées ici.
 
+## [1.3.3] - 2026-12-21
+
+### Ajouté
+- Barre de recherche sur l'accueil.
+- Bouton « Déplacer » dans une catégorie : sélection multiple d'objets et déplacement vers une autre catégorie de l'arbre.
+- Bouton d'ajout dans une catégorie : « + nom de la catégorie » (par exemple « + Livres »).
+
+### Modifié
+- Accueil : statistiques en couleurs, tuiles d'action réorganisées.
+- Écran « Non classés » remplacé par un écran de déplacement générique, accessible par catégorie.
+
+### Corrigé
+- Erreurs de syntaxe dans l'écran d'une catégorie.
+
 ## [1.3.2] - 2026-11-20
 
 ### Ajouté
