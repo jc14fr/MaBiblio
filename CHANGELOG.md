@@ -2,6 +2,12 @@
 
 Toutes les modifications notables de Ma Biblio sont listées ici.
 
+## [1.3.4] - 2026-12-22
+
+### Ajouté
+- Choix du thème clair ou sombre (ou automatique) depuis le menu « ⋮ », appliqué immédiatement.
+- Option « Payer un café » dans le menu « ⋮ ».
+
 ## [1.3.3] - 2026-12-21
 
 ### Ajouté
